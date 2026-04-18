@@ -1,0 +1,216 @@
+:root {
+  font-family: Inter, system-ui, Arial, sans-serif;
+  color: #1f2937;
+  background: #f5f7fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f5f7fb;
+}
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.card {
+  width: 100%;
+  max-width: 680px;
+  background: white;
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pageHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 32px;
+}
+
+h2 {
+  margin: 8px 0 4px;
+  font-size: 24px;
+}
+
+.subtitle {
+  margin: 0;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.smallText {
+  color: #6b7280;
+  font-size: 14px;
+  margin: 0;
+}
+
+.stepProgress {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 6px;
+  padding: 0;
+}
+
+.stepProgress li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #d1d5db;
+  background: #f9fafb;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stepProgress .active {
+  border-color: #111827;
+  background: #111827;
+  color: white;
+}
+
+label {
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.fieldHint {
+  margin: 0;
+  margin-top: -4px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.inputError {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.errorText {
+  margin: 0;
+  margin-top: -4px;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #111827;
+  color: white;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #e5e7eb;
+  color: #111827;
+}
+
+.buttonRow {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.buttonRow button {
+  min-width: 150px;
+}
+
+.buttonRow.singleAction {
+  justify-content: flex-end;
+}
+
+.summaryBox {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 6px;
+}
+
+.summaryBox.compact {
+  padding: 10px 14px;
+}
+
+.summaryBox p {
+  margin: 6px 0;
+}
+
+.checkboxGroup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.checkboxGroup label {
+  font-weight: 500;
+  margin-top: 0;
+}
+
+.checkboxSingle {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 500;
+  margin-top: 8px;
+}
+
+.checkboxSingle input {
+  width: auto;
+}
+
+.ethicsNote {
+  font-size: 14px;
+  color: #374151;
+  background: #eef6ff;
+  border: 1px solid #bfdbfe;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 0;
+}
+
+.sectionTitle {
+  font-size: 16px;
+  margin: 8px 0 0;
+}
