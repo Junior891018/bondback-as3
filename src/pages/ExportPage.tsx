@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import type { EvidenceItem, PropertyData } from "../types"
 import { getEvidenceRecords, getProperties } from "../api"
+import { supabase } from "../supabaseClient"
 
 type BackendPropertyRecord = {
   id?: string
@@ -87,10 +88,20 @@ export default function ExportPage({ property, evidence }: Props) {
   const recordsWithNotes = evidence.filter((item) => item.notes.trim() !== "").length
   const recordsWithConditionTag = evidence.filter((item) => item.conditionTag !== "").length
 
+  const handleSignOut = async () => {
+    await supabase.auth.signOut()
+    navigate("/", { replace: true })
+  }
+
   return (
     <div className="page">
       <div className="card">
         <header className="pageHeader">
+          <div className="headerActions">
+            <button type="button" className="secondary" onClick={handleSignOut}>
+              Sign out
+            </button>
+          </div>
           <h1>BondBack</h1>
           <p className="subtitle">Step 4 of 5</p>
           <ol className="stepProgress" aria-label="5-step workflow progress">

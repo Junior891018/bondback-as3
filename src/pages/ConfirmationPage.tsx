@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom"
+import { supabase } from "../supabaseClient"
 
 type LocationState = {
   success?: boolean
@@ -16,10 +17,20 @@ export default function ConfirmationPage() {
     ? "Next step: download or share this rental evidence pack when you are ready. You can also go back to review the details before sharing."
     : "Next step: return to Export to review your pack, confirm consent, and try again."
 
+  const handleSignOut = async () => {
+    await supabase.auth.signOut()
+    navigate("/", { replace: true })
+  }
+
   return (
     <div className="page">
       <div className="card">
         <header className="pageHeader">
+          <div className="headerActions">
+            <button type="button" className="secondary" onClick={handleSignOut}>
+              Sign out
+            </button>
+          </div>
           <h1>BondBack</h1>
           <p className="subtitle">Step 5 of 5</p>
           <ol className="stepProgress" aria-label="5-step workflow progress">

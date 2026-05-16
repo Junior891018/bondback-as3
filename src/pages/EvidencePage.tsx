@@ -3,14 +3,16 @@ import { useNavigate } from "react-router-dom"
 import type { Dispatch, SetStateAction } from "react"
 import type { EvidenceItem, PropertyData } from "../types"
 import { createEvidence } from "../api"
+import { supabase } from "../supabaseClient"
 
 type Props = {
   property: PropertyData
   evidence: EvidenceItem[]
   setEvidence: Dispatch<SetStateAction<EvidenceItem[]>>
+  savedPropertyId: string
 }
 
-export default function EvidencePage({ property, evidence, setEvidence }: Props) {
+export default function EvidencePage({ property, evidence, setEvidence, savedPropertyId }: Props) {
   const navigate = useNavigate()
   const [submitState, setSubmitState] = useState<{
     loading: boolean
@@ -39,6 +41,15 @@ export default function EvidencePage({ property, evidence, setEvidence }: Props)
       return
     }
 
+    if (!savedPropertyId) {
+      setSubmitState({
+        loading: false,
+        successMessage: "",
+        errorMessage: "Please save a property first before adding evidence.",
+      })
+      return
+    }
+
     setSubmitState({ loading: true, successMessage: "", errorMessage: "" })
 
     const description = notes.trim() === "" ? `Condition notes for ${room}` : notes
@@ -46,7 +57,7 @@ export default function EvidencePage({ property, evidence, setEvidence }: Props)
 
     try {
       await createEvidence({
-        property_id: null,
+        property_id: savedPropertyId,
         area: room,
         condition_type: conditionTag || "clean",
         description,
@@ -95,6 +106,11 @@ export default function EvidencePage({ property, evidence, setEvidence }: Props)
     }
   }
 
+  const handleSignOut = async () => {
+    await supabase.auth.signOut()
+    navigate("/", { replace: true })
+  }
+
   const totalPhotos = evidence.reduce((sum, item) => sum + item.photos.length, 0)
   const totalNotes = evidence.filter((item) => item.notes.trim() !== "").length
 
@@ -102,6 +118,11 @@ export default function EvidencePage({ property, evidence, setEvidence }: Props)
     <div className="page">
       <div className="card">
         <header className="pageHeader">
+          <div className="headerActions">
+            <button type="button" className="secondary" onClick={handleSignOut}>
+              Sign out
+            </button>
+          </div>
           <h1>BondBack</h1>
           <p className="subtitle">Step 3 of 5</p>
           <ol className="stepProgress" aria-label="5-step workflow progress">

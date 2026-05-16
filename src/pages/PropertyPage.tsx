@@ -3,13 +3,15 @@ import { useNavigate } from "react-router-dom"
 import type { Dispatch, SetStateAction } from "react"
 import type { PropertyData } from "../types"
 import { createProperty } from "../api"
+import { supabase } from "../supabaseClient"
 
 type Props = {
   property: PropertyData
   setProperty: Dispatch<SetStateAction<PropertyData>>
+  setSavedPropertyId: Dispatch<SetStateAction<string>>
 }
 
-export default function PropertyPage({ property, setProperty }: Props) {
+export default function PropertyPage({ property, setProperty, setSavedPropertyId }: Props) {
   const navigate = useNavigate()
   const [submitState, setSubmitState] = useState<{
     loading: boolean
@@ -60,12 +62,20 @@ export default function PropertyPage({ property, setProperty }: Props) {
     setSubmitState({ loading: true, successMessage: "", errorMessage: "" })
 
     try {
-      await createProperty({
+      const response = await createProperty({
         property_name: property.propertyType,
         address: property.address,
         room_type: property.roomCount,
         move_in_date: property.moveInDate,
       })
+
+      const returnedPropertyId = response?.data?.[0]?.id
+
+      if (!returnedPropertyId || typeof returnedPropertyId !== "string") {
+        throw new Error("Property saved but no property ID was returned. Please try again.")
+      }
+
+      setSavedPropertyId(returnedPropertyId)
 
       setSubmitState({
         loading: false,
@@ -86,10 +96,20 @@ export default function PropertyPage({ property, setProperty }: Props) {
     }
   }
 
+  const handleSignOut = async () => {
+    await supabase.auth.signOut()
+    navigate("/", { replace: true })
+  }
+
   return (
     <div className="page">
       <div className="card">
         <header className="pageHeader">
+          <div className="headerActions">
+            <button type="button" className="secondary" onClick={handleSignOut}>
+              Sign out
+            </button>
+          </div>
           <h1>BondBack</h1>
           <p className="subtitle">Step 2 of 5</p>
           <ol className="stepProgress" aria-label="5-step workflow progress">

@@ -40,6 +40,12 @@ body {
   margin-bottom: 4px;
 }
 
+.headerActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 2px;
+}
+
 h1 {
   margin: 0;
   font-size: 32px;
