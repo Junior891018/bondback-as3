@@ -11,7 +11,7 @@ type Props = {
 
 export default function LoginPage({ auth, setAuth }: Props) {
   const navigate = useNavigate()
-  const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in")
+  const [mode, setMode] = useState<"sign-in" | "sign-up" | "forgot-password">("sign-in")
   const [statusMessage, setStatusMessage] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -35,6 +35,30 @@ export default function LoginPage({ auth, setAuth }: Props) {
   const emailValid = emailError === ""
   const passwordValid = passwordError === ""
   const formValid = emailValid && passwordValid
+
+  async function handleForgotPasswordSubmit() {
+    setTouched((prev) => ({ ...prev, email: true }))
+    setStatusMessage("")
+
+    if (!emailValid) {
+      return
+    }
+
+    setIsSubmitting(true)
+
+    const { error } = await supabase.auth.resetPasswordForEmail(emailValue, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    })
+
+    if (error) {
+      setStatusMessage(error.message || "Unable to send password reset email. Please try again.")
+      setIsSubmitting(false)
+      return
+    }
+
+    setStatusMessage("Password reset email sent. Please check your inbox.")
+    setIsSubmitting(false)
+  }
 
   async function handleAuthSubmit() {
     setTouched({ email: true, password: true })
@@ -146,37 +170,76 @@ export default function LoginPage({ auth, setAuth }: Props) {
           </p>
         )}
 
-        <label>Password</label>
-        <input
-          type="password"
-          value={auth.password}
-          onChange={(e) => setAuth((prev) => ({ ...prev, password: e.target.value }))}
-          onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
-          placeholder={mode === "sign-up" ? "Create a password" : "Enter your password"}
-          className={touched.password && passwordError ? "inputError" : ""}
-          aria-invalid={touched.password && passwordError !== ""}
-          aria-describedby={touched.password && passwordError ? "password-error" : undefined}
-        />
-        {touched.password && passwordError && (
-          <p id="password-error" className="errorText">
-            {passwordError}
-          </p>
+        {mode !== "forgot-password" && (
+          <>
+            <label>Password</label>
+            <input
+              type="password"
+              value={auth.password}
+              onChange={(e) => setAuth((prev) => ({ ...prev, password: e.target.value }))}
+              onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
+              placeholder={mode === "sign-up" ? "Create a password" : "Enter your password"}
+              className={touched.password && passwordError ? "inputError" : ""}
+              aria-invalid={touched.password && passwordError !== ""}
+              aria-describedby={touched.password && passwordError ? "password-error" : undefined}
+            />
+            {touched.password && passwordError && (
+              <p id="password-error" className="errorText">
+                {passwordError}
+              </p>
+            )}
+
+            {mode === "sign-in" && (
+              <button
+                type="button"
+                className="textButton"
+                onClick={() => {
+                  setMode("forgot-password")
+                  setStatusMessage("")
+                }}
+              >
+                Forgot password?
+              </button>
+            )}
+          </>
         )}
 
         {statusMessage && (
-          <p className={statusMessage === "Invalid email or password." ? "errorText" : "smallText"}>
+          <p
+            className={
+              statusMessage === "Invalid email or password." ||
+              statusMessage === "Unable to send password reset email. Please try again." ||
+              statusMessage.includes("Invalid")
+                ? "errorText"
+                : "smallText"
+            }
+          >
             {statusMessage}
           </p>
         )}
 
         <div className="buttonRow singleAction">
-          <button type="button" disabled={!formValid || isSubmitting} onClick={handleAuthSubmit}>
-            {isSubmitting
-              ? "Please wait..."
-              : mode === "sign-up"
-                ? "Create account"
-                : "Sign in"}
-          </button>
+          {mode === "forgot-password" ? (
+            <>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => {
+                  setMode("sign-in")
+                  setStatusMessage("")
+                }}
+              >
+                Back to sign in
+              </button>
+              <button type="button" disabled={!emailValid || isSubmitting} onClick={handleForgotPasswordSubmit}>
+                {isSubmitting ? "Please wait..." : "Send reset email"}
+              </button>
+            </>
+          ) : (
+            <button type="button" disabled={!formValid || isSubmitting} onClick={handleAuthSubmit}>
+              {isSubmitting ? "Please wait..." : mode === "sign-up" ? "Create account" : "Sign in"}
+            </button>
+          )}
         </div>
       </div>
     </div>

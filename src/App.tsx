@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from "react-router-dom"
 import { useEffect, useState } from "react"
 import type { AuthData, PropertyData, EvidenceItem } from "./types"
 import LoginPage from "./pages/LoginPage"
+import ResetPasswordPage from "./pages/ResetPasswordPage"
 import PropertyPage from "./pages/PropertyPage"
 import EvidencePage from "./pages/EvidencePage"
 import ExportPage from "./pages/ExportPage"
@@ -75,6 +76,7 @@ export default function App() {
           )
         }
       />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route
         path="/property"
         element={
