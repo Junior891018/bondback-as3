@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import type { Dispatch, SetStateAction } from "react"
 import type { PropertyData } from "../types"
+import { createProperty } from "../api"
 
 type Props = {
   property: PropertyData
@@ -10,6 +11,15 @@ type Props = {
 
 export default function PropertyPage({ property, setProperty }: Props) {
   const navigate = useNavigate()
+  const [submitState, setSubmitState] = useState<{
+    loading: boolean
+    successMessage: string
+    errorMessage: string
+  }>({
+    loading: false,
+    successMessage: "",
+    errorMessage: "",
+  })
 
   const [touched, setTouched] = useState({
     address: false,
@@ -41,6 +51,40 @@ export default function PropertyPage({ property, setProperty }: Props) {
     moveInDateError === "" &&
     propertyTypeError === "" &&
     roomCountError === ""
+
+  const handleSaveAndContinue = async () => {
+    if (!formValid || submitState.loading) {
+      return
+    }
+
+    setSubmitState({ loading: true, successMessage: "", errorMessage: "" })
+
+    try {
+      await createProperty({
+        property_name: property.propertyType,
+        address: property.address,
+        room_type: property.roomCount,
+        move_in_date: property.moveInDate,
+      })
+
+      setSubmitState({
+        loading: false,
+        successMessage: "Property saved successfully.",
+        errorMessage: "",
+      })
+
+      navigate("/evidence")
+    } catch (error) {
+      setSubmitState({
+        loading: false,
+        successMessage: "",
+        errorMessage:
+          error instanceof Error
+            ? `Failed to save property: ${error.message}`
+            : "Failed to save property. Please try again.",
+      })
+    }
+  }
 
   return (
     <div className="page">
@@ -142,10 +186,12 @@ export default function PropertyPage({ property, setProperty }: Props) {
           <button className="secondary" onClick={() => navigate("/")}>
             Back
           </button>
-          <button disabled={!formValid} onClick={() => navigate("/evidence")}>
-            Save and Continue
+          <button disabled={!formValid || submitState.loading} onClick={handleSaveAndContinue}>
+            {submitState.loading ? "Saving..." : "Save and Continue"}
           </button>
         </div>
+        {submitState.successMessage && <p className="smallText">{submitState.successMessage}</p>}
+        {submitState.errorMessage && <p className="errorText">{submitState.errorMessage}</p>}
       </div>
     </div>
   )

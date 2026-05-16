@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import type { Dispatch, SetStateAction } from "react"
 import type { AuthData } from "../types"
+import { supabase } from "../supabaseClient"
 
 type Props = {
   auth: AuthData
@@ -10,6 +11,9 @@ type Props = {
 
 export default function LoginPage({ auth, setAuth }: Props) {
   const navigate = useNavigate()
+  const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in")
+  const [statusMessage, setStatusMessage] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const [touched, setTouched] = useState({
     email: false,
@@ -32,6 +36,57 @@ export default function LoginPage({ auth, setAuth }: Props) {
   const passwordValid = passwordError === ""
   const formValid = emailValid && passwordValid
 
+  async function handleAuthSubmit() {
+    setTouched({ email: true, password: true })
+    setStatusMessage("")
+
+    if (!formValid) {
+      return
+    }
+
+    setIsSubmitting(true)
+
+    if (mode === "sign-up") {
+      const { data, error } = await supabase.auth.signUp({
+        email: emailValue,
+        password: passwordValue,
+      })
+
+      if (error) {
+        setStatusMessage("Invalid email or password.")
+        setIsSubmitting(false)
+        return
+      }
+
+      const session = data.session
+
+      if (session) {
+        setStatusMessage("Account created successfully.")
+        navigate("/property")
+      } else {
+        setStatusMessage("Please check your email to confirm your account.")
+      }
+
+      setIsSubmitting(false)
+      return
+    }
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email: emailValue,
+      password: passwordValue,
+    })
+
+    if (error) {
+      setStatusMessage("Invalid email or password.")
+      setIsSubmitting(false)
+      return
+    }
+
+    setStatusMessage("Signed in successfully.")
+    setIsSubmitting(false)
+    navigate("/property")
+  }
+
   return (
     <div className="page">
       <div className="card">
@@ -48,7 +103,31 @@ export default function LoginPage({ auth, setAuth }: Props) {
 
           <h2>Login / Sign up</h2>
           <p className="smallText">Set up your details to start a renter-first workflow with clear privacy and user control.</p>
+          <p className="smallText">This page uses Supabase Auth for real email/password authentication.</p>
         </header>
+
+        <div className="buttonRow">
+          <button
+            type="button"
+            className={mode === "sign-in" ? "" : "secondary"}
+            onClick={() => {
+              setMode("sign-in")
+              setStatusMessage("")
+            }}
+          >
+            Sign in
+          </button>
+          <button
+            type="button"
+            className={mode === "sign-up" ? "" : "secondary"}
+            onClick={() => {
+              setMode("sign-up")
+              setStatusMessage("")
+            }}
+          >
+            Sign up
+          </button>
+        </div>
 
         <label>Email</label>
         <input
@@ -73,7 +152,7 @@ export default function LoginPage({ auth, setAuth }: Props) {
           value={auth.password}
           onChange={(e) => setAuth((prev) => ({ ...prev, password: e.target.value }))}
           onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
-          placeholder="Create a password"
+          placeholder={mode === "sign-up" ? "Create a password" : "Enter your password"}
           className={touched.password && passwordError ? "inputError" : ""}
           aria-invalid={touched.password && passwordError !== ""}
           aria-describedby={touched.password && passwordError ? "password-error" : undefined}
@@ -84,9 +163,19 @@ export default function LoginPage({ auth, setAuth }: Props) {
           </p>
         )}
 
+        {statusMessage && (
+          <p className={statusMessage === "Invalid email or password." ? "errorText" : "smallText"}>
+            {statusMessage}
+          </p>
+        )}
+
         <div className="buttonRow singleAction">
-          <button disabled={!formValid} onClick={() => navigate("/property")}>
-            Continue
+          <button type="button" disabled={!formValid || isSubmitting} onClick={handleAuthSubmit}>
+            {isSubmitting
+              ? "Please wait..."
+              : mode === "sign-up"
+                ? "Create account"
+                : "Sign in"}
           </button>
         </div>
       </div>

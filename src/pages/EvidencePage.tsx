@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import type { Dispatch, SetStateAction } from "react"
 import type { EvidenceItem, PropertyData } from "../types"
+import { createEvidence } from "../api"
 
 type Props = {
   property: PropertyData
@@ -11,6 +12,15 @@ type Props = {
 
 export default function EvidencePage({ property, evidence, setEvidence }: Props) {
   const navigate = useNavigate()
+  const [submitState, setSubmitState] = useState<{
+    loading: boolean
+    successMessage: string
+    errorMessage: string
+  }>({
+    loading: false,
+    successMessage: "",
+    errorMessage: "",
+  })
 
   const [room, setRoom] = useState("Bedroom")
   const [notes, setNotes] = useState("")
@@ -24,7 +34,27 @@ export default function EvidencePage({ property, evidence, setEvidence }: Props)
     furniture: false,
   })
 
-  const saveEvidence = () => {
+  const saveEvidence = async () => {
+    if (submitState.loading) {
+      return
+    }
+
+    setSubmitState({ loading: true, successMessage: "", errorMessage: "" })
+
+    const description = notes.trim() === "" ? `Condition notes for ${room}` : notes
+    const photoUrl = photos.length > 0 ? photos.join(", ") : ""
+
+    try {
+      await createEvidence({
+        property_id: null,
+        area: room,
+        condition_type: conditionTag || "clean",
+        description,
+        severity: conditionTag === "damaged" ? "high" : conditionTag === "marked" ? "medium" : "low",
+        photo_url: photoUrl,
+        notes,
+      })
+
     const newItem: EvidenceItem = {
       id: crypto.randomUUID(),
       room,
@@ -47,6 +77,22 @@ export default function EvidencePage({ property, evidence, setEvidence }: Props)
       ceiling: false,
       furniture: false,
     })
+
+      setSubmitState({
+        loading: false,
+        successMessage: "Evidence saved successfully.",
+        errorMessage: "",
+      })
+    } catch (error) {
+      setSubmitState({
+        loading: false,
+        successMessage: "",
+        errorMessage:
+          error instanceof Error
+            ? `Failed to save evidence: ${error.message}`
+            : "Failed to save evidence. Please try again.",
+      })
+    }
   }
 
   const totalPhotos = evidence.reduce((sum, item) => sum + item.photos.length, 0)
@@ -123,7 +169,11 @@ export default function EvidencePage({ property, evidence, setEvidence }: Props)
           <label><input type="checkbox" checked={checklist.furniture} onChange={() => setChecklist((prev) => ({ ...prev, furniture: !prev.furniture }))} /> Furniture</label>
         </div>
 
-        <button onClick={saveEvidence}>Save evidence</button>
+        <button onClick={saveEvidence} disabled={submitState.loading}>
+          {submitState.loading ? "Saving evidence..." : "Save evidence"}
+        </button>
+        {submitState.successMessage && <p className="smallText">{submitState.successMessage}</p>}
+        {submitState.errorMessage && <p className="errorText">{submitState.errorMessage}</p>}
 
         <div className="summaryBox">
           <strong>Summary</strong>
